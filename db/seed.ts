@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { requests, type NewFeatureRequest } from "./schema";
+import { requests, requestTags, type NewFeatureRequest } from "./schema";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
@@ -88,7 +88,17 @@ const seed: NewFeatureRequest[] = [
 
 db.transaction((tx) => {
   tx.delete(requests).run();
-  tx.insert(requests).values(seed).run();
+  const rows = tx.insert(requests).values(seed).returning().all();
+  const tagsByTitle: Record<string, string[]> = {
+    "Dark mode": ["ui"],
+    "Slack notifications when a request ships": ["integrations"],
+    "Search and filter the board": ["ui"],
+    "Export to CSV": ["integrations"],
+  };
+  const tagRows = rows.flatMap((r) =>
+    (tagsByTitle[r.title] ?? []).map((tag) => ({ requestId: r.id, tag })),
+  );
+  if (tagRows.length) tx.insert(requestTags).values(tagRows).run();
 });
 
 console.log(`Seeded ${seed.length} feature requests.`);

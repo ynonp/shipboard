@@ -1,4 +1,5 @@
 import { createRequest } from "@/app/actions";
+import { TagInput } from "@/app/components/tag-input";
 
 const field =
   "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 dark:border-white/20";
@@ -16,6 +17,7 @@ export default function NewRequestPage() {
           <span className="text-sm font-medium">Description</span>
           <textarea name="description" rows={4} className={field} />
         </label>
+        <TagInput className={field} />
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">Your name</span>
           <input name="author" className={field} />

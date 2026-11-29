@@ -1,15 +1,45 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getRequests } from "@/db/queries";
+import { getAllTags, getRequests } from "@/db/queries";
+import { normalizeTag } from "@/db/tags";
 import { RequestCard } from "./components/request-card";
 
-async function RequestList() {
-  const requests = await getRequests();
-  if (requests.length === 0) {
-    return <p className="opacity-70">No requests yet. Be the first!</p>;
-  }
+async function RequestList({
+  searchParams,
+}: {
+  searchParams: Promise<{ tag?: string | string[] }>;
+}) {
+  const raw = (await searchParams).tag;
+  const tag = normalizeTag(Array.isArray(raw) ? raw[0] : (raw ?? ""));
+  const [requests, allTags] = await Promise.all([getRequests(tag || undefined), getAllTags()]);
+  const chip =
+    "rounded-full border border-black/10 px-2 py-0.5 text-xs dark:border-white/15";
   return (
     <div className="flex flex-col gap-3">
+      {allTags.length > 0 && (
+        <nav aria-label="Filter by tag" className="flex flex-wrap gap-1">
+          <Link
+            href="/"
+            className={`${chip} ${!tag ? "bg-foreground text-background" : ""}`}
+          >
+            All
+          </Link>
+          {allTags.map((t) => (
+            <Link
+              key={t}
+              href={`/?tag=${encodeURIComponent(t)}`}
+              className={`${chip} ${t === tag ? "bg-foreground text-background" : ""}`}
+            >
+              {t}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {requests.length === 0 && (
+        <p className="opacity-70">
+          {tag ? `No requests tagged “${tag}”.` : "No requests yet. Be the first!"}
+        </p>
+      )}
       {requests.map((r) => (
         <RequestCard key={r.id} request={r} />
       ))}
@@ -17,7 +47,7 @@ async function RequestList() {
   );
 }
 
-export default function Home() {
+export default function Home(props: PageProps<"/">) {
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
@@ -30,7 +60,7 @@ export default function Home() {
         </Link>
       </div>
       <Suspense fallback={<p className="opacity-70">Loading requests…</p>}>
-        <RequestList />
+        <RequestList searchParams={props.searchParams} />
       </Suspense>
     </>
   );
