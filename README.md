@@ -32,3 +32,7 @@ The DB file defaults to `./shipboard.db`; override it with `DB_FILE_NAME`.
 - `app/components/request-card.tsx`: the request card
 - Pages: `/` (list), `/requests/new`, `/requests/[id]`, `/roadmap`
 - `.github/agents/ui-expert.agent.md`: custom agent profile for UI/UX-focused work
+
+## Languages
+
+UI texts live in `messages/<locale>.json` (en, he, fr, ru, ar, de, es); routes are prefixed with the locale (`/ar/roadmap`). Hebrew and Arabic render right-to-left. To add a language, add a JSON file and register it in `lib/i18n.ts`.
