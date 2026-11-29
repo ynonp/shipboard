@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { requests, type NewFeatureRequest } from "./schema";
+import { comments, requests, type NewFeatureRequest } from "./schema";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
@@ -87,8 +87,22 @@ const seed: NewFeatureRequest[] = [
 ];
 
 db.transaction((tx) => {
+  tx.delete(comments).run();
   tx.delete(requests).run();
-  tx.insert(requests).values(seed).run();
+  const inserted = tx
+    .insert(requests)
+    .values(seed)
+    .returning({ id: requests.id })
+    .all();
+  tx.insert(comments)
+    .values([
+      {
+        requestId: inserted[2].id,
+        author: "Amir",
+        body: "Would love threads, but plain comments are a good start.",
+      },
+    ])
+    .run();
 });
 
 console.log(`Seeded ${seed.length} feature requests.`);
